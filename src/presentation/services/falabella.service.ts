@@ -1,6 +1,7 @@
 import axios from "axios";
+import { create } from 'xmlbuilder2';
 import crypto from 'crypto';
-import { AuthDTO, CustomError, UpdateStockDTO } from "../../domain";
+import { AuthDTO, CustomError, UpdateProductDTO, UpdateStockDTO } from "../../domain";
 import envs from '../../config/envs'
 
 export class FalabellaService {
@@ -13,6 +14,126 @@ export class FalabellaService {
 
     constructor() {}
 
+    private updateProductXML(product: UpdateProductDTO ): string {
+
+        const root = create({ version: '1.0', encoding: 'UTF-8' })
+      
+        const productNode = root.ele('Product');
+      
+        productNode.ele('SellerSku', product.sellerSku);
+
+        if (product.shopSku) {
+            productNode.ele('ShopSku', product.shopSku);
+        }
+        // if (product.shortDescription) {
+        //   productNode.ele('ShortDescription', product.shortDescription);
+        // }
+        if (product.name) {
+          productNode.ele('Name', product.name);
+        }
+        if (product.variation) {
+          productNode.ele('Variation', product.variation);
+        }
+        if (product.parentSku) {
+          productNode.ele('ParentSku', product.parentSku);
+        }
+        if (product.productId) {
+          productNode.ele('ProductId', product.productId);
+        }
+        if (product.url) {
+          productNode.ele('Url', product.url);
+        }
+        if (product.contentScore) {
+          productNode.ele('ContentScore', product.contentScore);
+        }
+        if (product.description) {
+          productNode.ele('Description', product.description);
+        }
+        if (product.taxClass) {
+          productNode.ele('TaxClass', product.taxClass);
+        }
+        if (product.brand) {
+          productNode.ele('Brand', product.brand);
+        }
+        if (product.primaryCategory) {
+          productNode.ele('PrimaryCategory', product.primaryCategory);
+        }
+        if (product.qcStatus) {
+          productNode.ele('QCStatus', product.qcStatus);
+        }
+        if (product.mainImage) {
+          productNode.ele('MainImage', product.mainImage);
+        }
+    
+        if (product.businessUnits && product.businessUnits.length > 0) {
+          const businessUnitsNode = productNode.ele('BusinessUnits');
+          product.businessUnits.forEach(bu => {
+            const businessUnitNode = businessUnitsNode.ele('BusinessUnit');
+            businessUnitNode.ele('OperatorCode', bu.operatorCode);
+            if (bu.businessUnit) {
+              businessUnitNode.ele('BusinessUnit', bu.businessUnit);
+            }
+            if (bu.price) {
+              businessUnitNode.ele('Price', bu.price.toString());
+            }
+            if (bu.specialPrice) {
+              businessUnitNode.ele('SpecialPrice', bu.specialPrice.toString());
+            }
+            if (bu.specialFromDate) {
+              businessUnitNode.ele('SpecialFromDate', bu.specialFromDate);
+            }
+            if (bu.specialToDate) {
+              businessUnitNode.ele('SpecialToDate', bu.specialToDate);
+            }
+            if (bu.stock) {
+              businessUnitNode.ele('Stock', bu.stock.toString());
+            }
+            if (bu.status) {
+              businessUnitNode.ele('Status', bu.status);
+            }
+            if (bu.isPublished) {
+              businessUnitNode.ele('isPublished', bu.isPublished);
+            }
+          });
+        }
+    
+        if (product.productData) {
+          const productDataNode = productNode.ele('ProductData');
+          if (product.productData.model) {
+            productDataNode.ele('model', product.productData.model);
+          }
+          if (product.productData.productionCountry) {
+            productDataNode.ele('productionCountry', product.productData.productionCountry);
+          }
+          if (product.productData.deportivo) {
+            productDataNode.ele('deportivo', product.productData.deportivo);
+          }
+          if (product.productData.colorBasico) {
+            productDataNode.ele('colorBasico', product.productData.colorBasico);
+          }
+          if (product.productData.conditionType) {
+            productDataNode.ele('ConditionType', product.productData.conditionType);
+          }
+          if (product.productData.sellerWarranty) {
+            productDataNode.ele('sellerWarranty', product.productData.sellerWarranty);
+          }
+          if (product.productData.packageHeight) {
+            productDataNode.ele('PackageHeight', product.productData.packageHeight.toString());
+          }
+          if (product.productData.packageWidth) {
+            productDataNode.ele('PackageWidth', product.productData.packageWidth.toString());
+          }
+          if (product.productData.packageLength) {
+            productDataNode.ele('PackageLength', product.productData.packageLength.toString());
+          }
+          if (product.productData.packageWeight) {
+            productDataNode.ele('PackageWeight', product.productData.packageWeight.toString());
+          }
+        }
+      
+        return root.end({ prettyPrint: true });
+    }
+      
     private generateSignature( params: Record<string, any> , apiKey: string ): string {
 
         // Sort parameters by name.
@@ -194,16 +315,61 @@ export class FalabellaService {
             authDTO.apiKey,
         )
 
-        const payload = {
-            SellerSku: updateStockDTO.sellerSku,
-            Stock: updateStockDTO.stock,
-            Action: "ProductUpdate",
-            Format: 'XML',
-        }
+        // Construir XML
+        const xml = create({ version: '1.0', encoding: 'UTF-8' })
+            .ele('Request')
+            .ele('Product')
+            .ele('SellerSku').txt( updateStockDTO.sellerSku ).up()
+            .ele('BusinessUnits')
+            .ele('BusinessUnit')
+            .ele('OperatorCode').txt( 'facl' ).up()
+            .ele('Stock').txt( updateStockDTO.stock.toString() ).up()
+            .end({ prettyPrint: true });
 
         try {
 
-            const { data } = await axios.post( envs.FALABELLA_URI!, payload, { params } );
+            const { data } = await axios.post( envs.FALABELLA_URI!, xml, { params } );
+            console.log(data);
+
+            if ( data.hasOwnProperty('ErrorResponse') ) 
+                return { error: data.ErrorResponse?.Head?.ErrorMessage }
+            return { msg: 'Stock actualizado correctamente' };
+
+        } catch (error) {
+            console.log(error);
+            throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
+        } 
+    } 
+
+    public async updateProduct(  authDTO: AuthDTO, updateProductDTO: UpdateProductDTO ) {
+                       
+        const params: Record<string, any> = {
+            ...this.baseParams,
+            UserID: authDTO.userId,
+            Action: "ProductUpdate",
+        }
+
+        params['Signature'] = this.generateSignature(
+            params,
+            authDTO.apiKey,
+        )
+
+        // Construir XML
+        const xml = this.updateProductXML(updateProductDTO);
+        console.log(xml);
+        // const xml = create({ version: '1.0', encoding: 'UTF-8' })
+        //     .ele('Request')
+        //     .ele('Product')
+        //     .ele('SellerSku').txt( updateStockDTO.sellerSku ).up()
+        //     .ele('BusinessUnits')
+        //     .ele('BusinessUnit')
+        //     .ele('OperatorCode').txt( 'facl' ).up()
+        //     .ele('Stock').txt( updateStockDTO.stock.toString() ).up()
+        //     .end({ prettyPrint: true });
+
+        try {
+
+            const { data } = await axios.get( envs.FALABELLA_URI!, { params } );
             console.log(data);
             if ( data.hasOwnProperty('ErrorResponse') ) 
                 return {error: data.ErrorResponse?.Head?.ErrorMessage}
@@ -214,34 +380,6 @@ export class FalabellaService {
             console.log(error);
             throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
         } 
-    } 
-
-    // public async updateProduct(  authDTO: AuthDTO, payload: Record<string, any> ) {
-                       
-    //     const params: Record<string, any> = {
-    //         ...this.baseParams,
-    //         UserID: authDTO.userId,
-    //         Action: "ProductUpdate",
-    //     }
-
-    //     params['Signature'] = this.generateSignature(
-    //         params,
-    //         authDTO.apiKey,
-    //     )
-
-    //     try {
-
-    //         const { data } = await axios.get( envs.FALABELLA_URI!, { params } );
-    //         console.log(data);
-    //         if ( data.hasOwnProperty('ErrorResponse') ) 
-    //             return {error: data.ErrorResponse?.Head?.ErrorMessage}
-
-    //         return data
-
-    //     } catch (error) {
-    //         console.log(error);
-    //         throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
-    //     } 
-    // }
+    }
 
 }

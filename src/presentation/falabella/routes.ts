@@ -21,6 +21,7 @@ export class FalabellaRoutes {
         router.post( '/obtener-atributos', falabellaController.obtenerAtributos );
         router.post( '/obtener-puntos-contenido', falabellaController.obtenerPuntosContenido );
         router.post( '/update-stock', falabellaController.updateStock );
+        router.post( '/update-product', falabellaController.updateProduct );
 
         return router;
     }

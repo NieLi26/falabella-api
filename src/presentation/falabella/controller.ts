@@ -1,5 +1,5 @@
 import { Response } from "express";
-import { AuthDTO, CustomError, UpdateStockDTO } from "../../domain";
+import { AuthDTO, CustomError, UpdateProductDTO, UpdateStockDTO } from "../../domain";
 import { FalabellaService } from "../services/falabella.service";
 
 // Ejemplo: User-Agent: JJJ123/PHP/8.1.7/PROPIA/FACL
@@ -109,6 +109,22 @@ export class FalabellaController {
         if ( errorUpdate ) return res.status( 400 ).json({ error });
 
         this.falabellaService.updateStock(authDTO!, updateStockDTO!)
+            .then( products => res.json(products) )
+            .catch( error => this.handleError( error, res ) )
+
+    }
+
+    public updateProduct = ( req: any, res: any ) => {
+
+        const [ error, authDTO ] = AuthDTO.create( req.body );
+
+        if ( error ) return res.status( 400 ).json({ error });
+
+        const [ errorUpdate, updateProductDTO ] = UpdateProductDTO.create( req.body );
+
+        if ( errorUpdate ) return res.status( 400 ).json({ error });
+
+        this.falabellaService.updateProduct(authDTO!, updateProductDTO!)
             .then( products => res.json(products) )
             .catch( error => this.handleError( error, res ) )
 
