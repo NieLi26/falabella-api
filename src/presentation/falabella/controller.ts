@@ -98,6 +98,34 @@ export class FalabellaController {
 
     }
 
+    public obtenerFeeds = ( req: any, res: any ) => {
+
+        const [ error, authDTO ] = AuthDTO.create( req.body );
+
+        if ( error ) return res.status( 400 ).json({ error });
+
+        this.falabellaService.obtenerFeeds( authDTO! )
+            .then( products => res.json(products) )
+            .catch( error => this.handleError( error, res ) )
+
+    }
+
+    public obtenerFeed = ( req: any, res: any ) => {
+
+        const [ error, authDTO ] = AuthDTO.create( req.body );
+
+        if ( error ) return res.status( 400 ).json({ error });
+
+        const { feed } = req.body;
+
+        if ( !feed ) return res.status( 400 ).json({ error: "Missing feed" })
+
+        this.falabellaService.obtenerFeed(authDTO!, feed)
+            .then( products => res.json(products) )
+            .catch( error => this.handleError( error, res ) )
+
+    }
+
     public updateStock = ( req: any, res: any ) => {
 
         const [ error, authDTO ] = AuthDTO.create( req.body );

@@ -259,7 +259,7 @@ export class FalabellaService {
         try {
 
             const { data } = await axios.get( envs.FALABELLA_URI!, { params } );
-            console.log(data);
+
             if ( data.hasOwnProperty('ErrorResponse') ) 
                 return {error: data.ErrorResponse?.Head?.ErrorMessage}
 
@@ -326,14 +326,17 @@ export class FalabellaService {
             .ele('Stock').txt( updateStockDTO.stock.toString() ).up()
             .end({ prettyPrint: true });
 
+        console.log(xml);
         try {
 
             const { data } = await axios.post( envs.FALABELLA_URI!, xml, { params } );
             console.log(data);
-
             if ( data.hasOwnProperty('ErrorResponse') ) 
                 return { error: data.ErrorResponse?.Head?.ErrorMessage }
-            return { msg: 'Stock actualizado correctamente' };
+            return { 
+              msg: 'Stock actualizado correctamente', 
+              requestId: data.SuccessResponse?.Head?.RequestId,
+            };
 
         } catch (error) {
             console.log(error);
@@ -381,5 +384,64 @@ export class FalabellaService {
             throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
         } 
     }
+
+    public async obtenerFeeds( authDTO: AuthDTO ): Promise<Record<string, any>> {
+        
+      const params: Record<string, any> = {
+          ...this.baseParams,
+          UserID: authDTO.userId,
+          Action: "FeedList",
+      }
+
+      params['Signature'] = this.generateSignature(
+          params,
+          authDTO.apiKey,
+      )
+
+      try {
+
+          const { data } = await axios.get( envs.FALABELLA_URI!, { params } );
+          
+          if ( data.hasOwnProperty('ErrorResponse') ) 
+              return {error: data.ErrorResponse?.Head?.ErrorMessage}
+
+          return data.SuccessResponse?.Body?.Feed;
+
+      } catch (error) {
+          console.log(error);
+          throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
+      }
+
+  }
+
+  public async obtenerFeed( authDTO: AuthDTO, feed: string ): Promise<Record<string, any>> {
+        
+    const params: Record<string, any> = {
+        ...this.baseParams,
+        UserID: authDTO.userId,
+        Action: "FeedStatus",
+        FeedID: feed,
+    }
+
+    params['Signature'] = this.generateSignature(
+        params,
+        authDTO.apiKey,
+    )
+
+    try {
+
+        const { data } = await axios.get( envs.FALABELLA_URI!, { params } );
+
+        if ( data.hasOwnProperty('ErrorResponse') ) 
+            return {error: data.ErrorResponse?.Head?.ErrorMessage}
+
+        return data.SuccessResponse?.Body?.FeedDetail;
+
+    } catch (error) {
+        console.log(error);
+        throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
+    }
+
+  }
 
 }
