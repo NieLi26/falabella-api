@@ -7,6 +7,7 @@ const router = Router();
 
 // General get template:
 router.get('/actions', async (req: Request, res: Response): Promise<void> => {
+    
     const action = req.query.action as string;
     const {
         userId,
@@ -49,6 +50,8 @@ router.post('/createProduct', async (_req: Request, res: Response): Promise<void
         product_params
     } = _req.body;
 
+
+    console.log({product_params});
 
     if (product_params.length === 1) {
         const {
@@ -129,5 +132,7 @@ router.post('/createProduct', async (_req: Request, res: Response): Promise<void
         });
     }
 });
+
+
 
 export default router;
