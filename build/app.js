@@ -4,12 +4,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
+const routes_1 = __importDefault(require("./routes"));
+const routes_2 = require("./presentation/falabella/routes");
 const app = (0, express_1.default)();
-const PORT = 3000;
+const PORT = process.env.PORT || 3007;
 app.use(express_1.default.json());
-app.get('/ping', (_req, res) => {
-    res.send('Hello World!');
-});
+app.use('/api', routes_1.default);
+app.use('/api/v1/falabella', routes_2.FalabellaRoutes.routes);
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });

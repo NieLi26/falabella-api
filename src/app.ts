@@ -3,7 +3,7 @@ import router from './routes';
 import { FalabellaRoutes } from './presentation/falabella/routes';
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3007;
 
 app.use(express.json());
 app.use('/api', router);

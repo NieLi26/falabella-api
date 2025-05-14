@@ -1,6 +1,30 @@
 import { create } from 'xmlbuilder2';
 import ProductParams from "../types"
 
+export const deleteProduct = (sellerSku: string) => {
+    
+    /* EJEMPLO XML DELETE: 
+        <?xml version="1.0" encoding="UTF-8" ?>
+        <Request>
+            <Product>
+                <SellerSku>297afb9c989c6ad</SellerSku>
+            </Product>
+        <Product>
+            <SellerSku>1b71ff01983241f</SellerSku>
+            </Product>
+        </Request> 
+    */
+   
+    const xml = create({ version: '1.0', encoding: 'UTF-8' })
+        .ele('Request')
+        .ele('Product')
+        .ele('SellerSku').txt(sellerSku).up()
+        .ele('Request')
+
+    console.log(xml)
+    return xml
+}
+
 export const buildProduct = (product: ProductParams) => {
     const xml = create({ version: '1.0', encoding: 'UTF-8' })
         .ele('Request')
@@ -39,7 +63,7 @@ export const buildProduct = (product: ProductParams) => {
         .up()
         .up()
         .end({ prettyPrint: true });
-    
+
     console.log(xml);
 
     return xml;
@@ -50,70 +74,70 @@ export const buildMultipleProducts = (products: ProductParams[]) => {
     /* Example:  
         <?xml version="1.0" encoding="UTF-8" ?>
 <Request>
-	<Product>
-		<SellerSku>SKU-TEST-12345</SellerSku>
-		<Name>PRODUCT TEST - TEST - TEST</Name>
-		<PrimaryCategory>811</PrimaryCategory>
-		<Description>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</Description>
-		<Brand>EPATE</Brand>
-		<ProductId>4066749430450</ProductId>
-		<Variation>US 7</Variation>
-		<Color>Blanco</Color>
-		<ColorBasico>Blanco</ColorBasico>
-		<Talla>39</Talla>
-		<BusinessUnits>
-			<BusinessUnit>
-				<OperatorCode>facl</OperatorCode>
-				<Price>59990</Price>
-				<SpecialPrice>35990</SpecialPrice>
-				<SpecialFromDate>2023-05-26 00:00:00</SpecialFromDate>
-				<SpecialToDate>2023-10-31 23:59:59</SpecialToDate>
-				<Stock>36</Stock>
-				<Status>active</Status>
-			</BusinessUnit>
-		</BusinessUnits>
-		<ProductData>
-			<ConditionType>Nuevo</ConditionType>
-			<PackageHeight>10</PackageHeight>
-			<PackageWidth>10</PackageWidth>
-			<PackageLength>10</PackageLength>
-			<PackageWeight>1</PackageWeight>
-			<DisciplinaZapatillas>Tenis</DisciplinaZapatillas>
-			<Genero>Mujer</Genero>
-		</ProductData>
-	</Product>
-	<Product>
-		<SellerSku>SKU-TEST-78905</SellerSku>
-		<Name>PRODUCT TEST - TEST - TEST</Name>
-		<PrimaryCategory>811</PrimaryCategory>
-		<Description>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</Description>
-		<Brand>EPATE</Brand>
-		<ProductId>4066749430450</ProductId>
-		<Variation>US 7</Variation>
-		<Color>Azul</Color>
-		<ColorBasico>Rojo</ColorBasico>
-		<Talla>38</Talla>
-		<BusinessUnits>
-			<BusinessUnit>
-				<OperatorCode>facl</OperatorCode>
-				<Price>59990</Price>
-				<SpecialPrice>35990</SpecialPrice>
-				<SpecialFromDate>2023-05-26 00:00:00</SpecialFromDate>
-				<SpecialToDate>2023-10-31 23:59:59</SpecialToDate>
-				<Stock>36</Stock>
-				<Status>active</Status>
-			</BusinessUnit>
-		</BusinessUnits>
-		<ProductData>
-			<ConditionType>Nuevo</ConditionType>
-			<PackageHeight>10</PackageHeight>
-			<PackageWidth>10</PackageWidth>
-			<PackageLength>10</PackageLength>
-			<PackageWeight>1</PackageWeight>
-			<DisciplinaZapatillas>Tenis</DisciplinaZapatillas>
-			<Genero>Mujer</Genero>
-		</ProductData>
-	</Product>
+    <Product>
+        <SellerSku>SKU-TEST-12345</SellerSku>
+        <Name>PRODUCT TEST - TEST - TEST</Name>
+        <PrimaryCategory>811</PrimaryCategory>
+        <Description>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</Description>
+        <Brand>EPATE</Brand>
+        <ProductId>4066749430450</ProductId>
+        <Variation>US 7</Variation>
+        <Color>Blanco</Color>
+        <ColorBasico>Blanco</ColorBasico>
+        <Talla>39</Talla>
+        <BusinessUnits>
+            <BusinessUnit>
+                <OperatorCode>facl</OperatorCode>
+                <Price>59990</Price>
+                <SpecialPrice>35990</SpecialPrice>
+                <SpecialFromDate>2023-05-26 00:00:00</SpecialFromDate>
+                <SpecialToDate>2023-10-31 23:59:59</SpecialToDate>
+                <Stock>36</Stock>
+                <Status>active</Status>
+            </BusinessUnit>
+        </BusinessUnits>
+        <ProductData>
+            <ConditionType>Nuevo</ConditionType>
+            <PackageHeight>10</PackageHeight>
+            <PackageWidth>10</PackageWidth>
+            <PackageLength>10</PackageLength>
+            <PackageWeight>1</PackageWeight>
+            <DisciplinaZapatillas>Tenis</DisciplinaZapatillas>
+            <Genero>Mujer</Genero>
+        </ProductData>
+    </Product>
+    <Product>
+        <SellerSku>SKU-TEST-78905</SellerSku>
+        <Name>PRODUCT TEST - TEST - TEST</Name>
+        <PrimaryCategory>811</PrimaryCategory>
+        <Description>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</Description>
+        <Brand>EPATE</Brand>
+        <ProductId>4066749430450</ProductId>
+        <Variation>US 7</Variation>
+        <Color>Azul</Color>
+        <ColorBasico>Rojo</ColorBasico>
+        <Talla>38</Talla>
+        <BusinessUnits>
+            <BusinessUnit>
+                <OperatorCode>facl</OperatorCode>
+                <Price>59990</Price>
+                <SpecialPrice>35990</SpecialPrice>
+                <SpecialFromDate>2023-05-26 00:00:00</SpecialFromDate>
+                <SpecialToDate>2023-10-31 23:59:59</SpecialToDate>
+                <Stock>36</Stock>
+                <Status>active</Status>
+            </BusinessUnit>
+        </BusinessUnits>
+        <ProductData>
+            <ConditionType>Nuevo</ConditionType>
+            <PackageHeight>10</PackageHeight>
+            <PackageWidth>10</PackageWidth>
+            <PackageLength>10</PackageLength>
+            <PackageWeight>1</PackageWeight>
+            <DisciplinaZapatillas>Tenis</DisciplinaZapatillas>
+            <Genero>Mujer</Genero>
+        </ProductData>
+    </Product>
 </Request>
     */
 

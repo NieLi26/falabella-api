@@ -130,4 +130,12 @@ export class FalabellaController {
 
     }
 
+    public deleteProduct = ( req: any, res: any ) => {
+        const [ error, authDTO ] = AuthDTO.create( req.body );
+
+        if ( error ) return res.status( 400 ).json({ error });
+
+        const [ errorUpdate,  ]
+    }
+
 }
