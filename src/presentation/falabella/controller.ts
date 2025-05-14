@@ -158,4 +158,56 @@ export class FalabellaController {
 
     }
 
+    public getOrders = ( req: any, res: any ) => {
+
+        const [ error, authDTO ] = AuthDTO.create( req.body );
+
+        if ( error ) return res.status( 400 ).json({ error });
+
+        // Query params
+        const { limit = 1000, offset = 0 } = req.query;
+
+        const extraParams = {
+            Limit: limit,
+            Offset: offset
+        }
+
+        this.falabellaService.getOrders( authDTO!, extraParams )
+            .then( orders => res.json(orders) )
+            .catch( error => this.handleError( error, res ) )
+
+    }
+
+    public getOrderItems = ( req: any, res: any ) => {
+
+        const [ error, authDTO ] = AuthDTO.create( req.body );
+
+        if ( error ) return res.status( 400 ).json({ error });
+
+        const { order_id } = req.body;
+
+        if ( !order_id ) return res.status( 400 ).json({ error: "Missing order id" })
+
+        this.falabellaService.getOrderItems(authDTO!, order_id)
+            .then( orderItems => res.json(orderItems) )
+            .catch( error => this.handleError( error, res ) )
+
+    }
+
+    public getOrder = ( req: any, res: any ) => {
+
+        const [ error, authDTO ] = AuthDTO.create( req.body );
+
+        if ( error ) return res.status( 400 ).json({ error });
+
+        const { orderId } = req.params;
+
+        if ( !orderId ) return res.status( 400 ).json({ error: "Missing order id" })
+
+        this.falabellaService.getOrder(authDTO!, orderId)
+            .then( order => res.json(order) )
+            .catch( error => this.handleError( error, res ) )
+
+    }
+
 }

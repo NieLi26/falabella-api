@@ -19,6 +19,9 @@ export class FalabellaRoutes {
         router.post( '/obtener-categorias', falabellaController.obtenerCategorias );
         router.post( '/obtener-feeds', falabellaController.obtenerFeeds );
         router.post( '/obtener-feed', falabellaController.obtenerFeed );
+        router.post( '/orders', falabellaController.getOrders );
+        router.post( '/order-items', falabellaController.getOrderItems );
+        router.post( '/orders/:orderId', falabellaController.getOrder );
         router.post( '/obtener-productos', falabellaController.obtenerProductos );
         router.post( '/obtener-atributos', falabellaController.obtenerAtributos );
         router.post( '/obtener-puntos-contenido', falabellaController.obtenerPuntosContenido );
