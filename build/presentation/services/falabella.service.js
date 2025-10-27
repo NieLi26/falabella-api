@@ -23,7 +23,7 @@ class FalabellaService {
         this.baseParams = {
             Version: '1.0',
             Format: 'JSON',
-            Timestamp: new Date().toISOString()
+            Timestamp: new Date().toISOString(),
         };
     }
     updateProductXML(product) {
@@ -156,7 +156,7 @@ class FalabellaService {
     obtenerMarcas(authDTO) {
         return __awaiter(this, void 0, void 0, function* () {
             var _a, _b, _c, _d, _e;
-            const params = Object.assign(Object.assign({}, this.baseParams), { UserID: authDTO.userId, Action: "GetBrands" });
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "GetBrands" });
             params['Signature'] = this.generateSignature(params, authDTO.apiKey);
             try {
                 const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
@@ -173,7 +173,7 @@ class FalabellaService {
     obtenerProductos(authDTO, q) {
         return __awaiter(this, void 0, void 0, function* () {
             var _a, _b, _c, _d, _e, _f;
-            const params = Object.assign(Object.assign(Object.assign({}, this.baseParams), { UserID: authDTO.userId, Action: "GetProducts" }), q);
+            const params = Object.assign(Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "GetProducts" }), q);
             console.log(params);
             params['Signature'] = this.generateSignature(params, authDTO.apiKey);
             try {
@@ -191,7 +191,7 @@ class FalabellaService {
     obtenerCategorias(authDTO) {
         return __awaiter(this, void 0, void 0, function* () {
             var _a, _b, _c, _d, _e;
-            const params = Object.assign(Object.assign({}, this.baseParams), { UserID: authDTO.userId, Action: "GetCategoryTree" });
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "GetCategoryTree" });
             params['Signature'] = this.generateSignature(params, authDTO.apiKey);
             try {
                 const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
@@ -208,11 +208,10 @@ class FalabellaService {
     obtenerAtributos(authDTO, category) {
         return __awaiter(this, void 0, void 0, function* () {
             var _a, _b, _c, _d;
-            const params = Object.assign(Object.assign({}, this.baseParams), { UserID: authDTO.userId, Action: "GetCategoryAttributes", PrimaryCategory: category });
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "GetCategoryAttributes", PrimaryCategory: category });
             params['Signature'] = this.generateSignature(params, authDTO.apiKey);
             try {
                 const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
-                console.log(data);
                 if (data.hasOwnProperty('ErrorResponse'))
                     return { error: (_b = (_a = data.ErrorResponse) === null || _a === void 0 ? void 0 : _a.Head) === null || _b === void 0 ? void 0 : _b.ErrorMessage };
                 return (_d = (_c = data.SuccessResponse) === null || _c === void 0 ? void 0 : _c.Body) === null || _d === void 0 ? void 0 : _d.Attribute;
@@ -226,7 +225,7 @@ class FalabellaService {
     obtenerPuntosContenido(authDTO, category) {
         return __awaiter(this, void 0, void 0, function* () {
             var _a, _b;
-            const params = Object.assign(Object.assign({}, this.baseParams), { UserID: authDTO.userId, Action: "GetContentScore", PrimaryCategory: category, Operator: "facl" });
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "GetContentScore", PrimaryCategory: category, Operator: "facl" });
             params['Signature'] = this.generateSignature(params, authDTO.apiKey);
             try {
                 const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
@@ -243,8 +242,8 @@ class FalabellaService {
     }
     updateStock(authDTO, updateStockDTO) {
         return __awaiter(this, void 0, void 0, function* () {
-            var _a, _b;
-            const params = Object.assign(Object.assign({}, this.baseParams), { UserID: authDTO.userId, Action: "ProductUpdate" });
+            var _a, _b, _c, _d;
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "ProductUpdate" });
             params['Signature'] = this.generateSignature(params, authDTO.apiKey);
             // Construir XML
             const xml = (0, xmlbuilder2_1.create)({ version: '1.0', encoding: 'UTF-8' })
@@ -256,12 +255,16 @@ class FalabellaService {
                 .ele('OperatorCode').txt('facl').up()
                 .ele('Stock').txt(updateStockDTO.stock.toString()).up()
                 .end({ prettyPrint: true });
+            console.log(xml);
             try {
                 const { data } = yield axios_1.default.post(envs_1.default.FALABELLA_URI, xml, { params });
                 console.log(data);
                 if (data.hasOwnProperty('ErrorResponse'))
                     return { error: (_b = (_a = data.ErrorResponse) === null || _a === void 0 ? void 0 : _a.Head) === null || _b === void 0 ? void 0 : _b.ErrorMessage };
-                return { msg: 'Stock actualizado correctamente' };
+                return {
+                    msg: 'Stock actualizado correctamente',
+                    requestId: (_d = (_c = data.SuccessResponse) === null || _c === void 0 ? void 0 : _c.Head) === null || _d === void 0 ? void 0 : _d.RequestId,
+                };
             }
             catch (error) {
                 console.log(error);
@@ -272,7 +275,7 @@ class FalabellaService {
     updateProduct(authDTO, updateProductDTO) {
         return __awaiter(this, void 0, void 0, function* () {
             var _a, _b;
-            const params = Object.assign(Object.assign({}, this.baseParams), { UserID: authDTO.userId, Action: "ProductUpdate" });
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "ProductUpdate" });
             params['Signature'] = this.generateSignature(params, authDTO.apiKey);
             // Construir XML
             const xml = this.updateProductXML(updateProductDTO);
@@ -297,6 +300,99 @@ class FalabellaService {
                 console.log(error);
                 throw domain_1.CustomError.internalServer('Error en el servidor, intente mas tarde');
             }
+        });
+    }
+    obtenerFeeds(authDTO) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a, _b, _c, _d;
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "FeedList" });
+            params['Signature'] = this.generateSignature(params, authDTO.apiKey);
+            try {
+                const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
+                if (data.hasOwnProperty('ErrorResponse'))
+                    return { error: (_b = (_a = data.ErrorResponse) === null || _a === void 0 ? void 0 : _a.Head) === null || _b === void 0 ? void 0 : _b.ErrorMessage };
+                return (_d = (_c = data.SuccessResponse) === null || _c === void 0 ? void 0 : _c.Body) === null || _d === void 0 ? void 0 : _d.Feed;
+            }
+            catch (error) {
+                console.log(error);
+                throw domain_1.CustomError.internalServer('Error en el servidor, intente mas tarde');
+            }
+        });
+    }
+    obtenerFeed(authDTO, feed) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a, _b, _c, _d;
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "FeedStatus", FeedID: feed });
+            params['Signature'] = this.generateSignature(params, authDTO.apiKey);
+            // try {
+            const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
+            if (data.hasOwnProperty('ErrorResponse'))
+                // return {error: data.ErrorResponse?.Head?.ErrorMessage}
+                throw domain_1.CustomError.badRequest((_b = (_a = data.ErrorResponse) === null || _a === void 0 ? void 0 : _a.Head) === null || _b === void 0 ? void 0 : _b.ErrorMessage);
+            return (_d = (_c = data.SuccessResponse) === null || _c === void 0 ? void 0 : _c.Body) === null || _d === void 0 ? void 0 : _d.FeedDetail;
+            // } catch (error) {
+            //     console.log(error);
+            //     throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
+            // }
+        });
+    }
+    getOrderItems(authDTO, orderId) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a, _b, _c, _d, _e;
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "GetOrderItems", OrderId: orderId });
+            params['Signature'] = this.generateSignature(params, authDTO.apiKey);
+            // try {
+            const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
+            if (data.hasOwnProperty('ErrorResponse'))
+                // return {error: data.ErrorResponse?.Head?.ErrorMessage}
+                throw domain_1.CustomError.badRequest((_b = (_a = data.ErrorResponse) === null || _a === void 0 ? void 0 : _a.Head) === null || _b === void 0 ? void 0 : _b.ErrorMessage);
+            const orderItems = (_e = (_d = (_c = data.SuccessResponse) === null || _c === void 0 ? void 0 : _c.Body) === null || _d === void 0 ? void 0 : _d.OrderItems) === null || _e === void 0 ? void 0 : _e.OrderItem;
+            return Array.isArray(orderItems) ? orderItems : new Array(orderItems);
+            // } catch (error) {
+            //     console.log(error);
+            //     throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
+            // }
+        });
+    }
+    getOrders(authDTO, extraParams) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
+            const params = Object.assign(Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "GetOrders" }), extraParams);
+            params['Signature'] = this.generateSignature(params, authDTO.apiKey);
+            // try {
+            const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
+            if (data.hasOwnProperty('ErrorResponse'))
+                return { error: (_b = (_a = data.ErrorResponse) === null || _a === void 0 ? void 0 : _a.Head) === null || _b === void 0 ? void 0 : _b.ErrorMessage };
+            return {
+                "results": (_e = (_d = (_c = data.SuccessResponse) === null || _c === void 0 ? void 0 : _c.Body) === null || _d === void 0 ? void 0 : _d.Orders) === null || _e === void 0 ? void 0 : _e.Order,
+                "paging": {
+                    "total": +((_g = (_f = data.SuccessResponse) === null || _f === void 0 ? void 0 : _f.Head) === null || _g === void 0 ? void 0 : _g.TotalCount),
+                    "offset": params.Offset,
+                    "limit": params.Limit
+                },
+            };
+            return (_k = (_j = (_h = data.SuccessResponse) === null || _h === void 0 ? void 0 : _h.Body) === null || _j === void 0 ? void 0 : _j.Orders) === null || _k === void 0 ? void 0 : _k.Order;
+            // } catch (error) {
+            //     console.log(error);
+            //     throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
+            // }
+        });
+    }
+    getOrder(authDTO, orderId) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a, _b, _c, _d, _e;
+            const params = Object.assign(Object.assign({}, this.baseParams), { Timestamp: new Date().toISOString(), UserID: authDTO.userId, Action: "GetOrder", OrderId: orderId });
+            params['Signature'] = this.generateSignature(params, authDTO.apiKey);
+            // try {
+            const { data } = yield axios_1.default.get(envs_1.default.FALABELLA_URI, { params });
+            if (data.hasOwnProperty('ErrorResponse'))
+                // return {error: data.ErrorResponse?.Head?.ErrorMessage}
+                throw domain_1.CustomError.badRequest((_b = (_a = data.ErrorResponse) === null || _a === void 0 ? void 0 : _a.Head) === null || _b === void 0 ? void 0 : _b.ErrorMessage);
+            return (_e = (_d = (_c = data.SuccessResponse) === null || _c === void 0 ? void 0 : _c.Body) === null || _d === void 0 ? void 0 : _d.Orders) === null || _e === void 0 ? void 0 : _e.Order;
+            // } catch (error) {
+            //     console.log(error);
+            //     throw CustomError.internalServer( 'Error en el servidor, intente mas tarde' );
+            // }
         });
     }
 }

@@ -1,7 +1,28 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.buildMultipleProducts = exports.buildProduct = void 0;
+exports.buildMultipleProducts = exports.buildProduct = exports.deleteProduct = void 0;
 const xmlbuilder2_1 = require("xmlbuilder2");
+const deleteProduct = (sellerSku) => {
+    /* EJEMPLO XML DELETE:
+        <?xml version="1.0" encoding="UTF-8" ?>
+        <Request>
+            <Product>
+                <SellerSku>297afb9c989c6ad</SellerSku>
+            </Product>
+        <Product>
+            <SellerSku>1b71ff01983241f</SellerSku>
+            </Product>
+        </Request>
+    */
+    const xml = (0, xmlbuilder2_1.create)({ version: '1.0', encoding: 'UTF-8' })
+        .ele('Request')
+        .ele('Product')
+        .ele('SellerSku').txt(sellerSku).up()
+        .ele('Request');
+    console.log(xml);
+    return xml;
+};
+exports.deleteProduct = deleteProduct;
 const buildProduct = (product) => {
     const xml = (0, xmlbuilder2_1.create)({ version: '1.0', encoding: 'UTF-8' })
         .ele('Request')

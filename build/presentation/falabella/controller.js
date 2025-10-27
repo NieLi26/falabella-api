@@ -64,6 +64,25 @@ class FalabellaController {
                 .then(products => res.json(products))
                 .catch(error => this.handleError(error, res));
         };
+        this.obtenerFeeds = (req, res) => {
+            const [error, authDTO] = domain_1.AuthDTO.create(req.body);
+            if (error)
+                return res.status(400).json({ error });
+            this.falabellaService.obtenerFeeds(authDTO)
+                .then(products => res.json(products))
+                .catch(error => this.handleError(error, res));
+        };
+        this.obtenerFeed = (req, res) => {
+            const [error, authDTO] = domain_1.AuthDTO.create(req.body);
+            if (error)
+                return res.status(400).json({ error });
+            const { feed } = req.body;
+            if (!feed)
+                return res.status(400).json({ error: "Missing feed" });
+            this.falabellaService.obtenerFeed(authDTO, feed)
+                .then(products => res.json(products))
+                .catch(error => this.handleError(error, res));
+        };
         this.updateStock = (req, res) => {
             const [error, authDTO] = domain_1.AuthDTO.create(req.body);
             if (error)
@@ -84,6 +103,42 @@ class FalabellaController {
                 return res.status(400).json({ error });
             this.falabellaService.updateProduct(authDTO, updateProductDTO)
                 .then(products => res.json(products))
+                .catch(error => this.handleError(error, res));
+        };
+        this.getOrders = (req, res) => {
+            const [error, authDTO] = domain_1.AuthDTO.create(req.body);
+            if (error)
+                return res.status(400).json({ error });
+            // Query params
+            const { limit = 1000, offset = 0 } = req.query;
+            const extraParams = {
+                Limit: limit,
+                Offset: offset
+            };
+            this.falabellaService.getOrders(authDTO, extraParams)
+                .then(orders => res.json(orders))
+                .catch(error => this.handleError(error, res));
+        };
+        this.getOrderItems = (req, res) => {
+            const [error, authDTO] = domain_1.AuthDTO.create(req.body);
+            if (error)
+                return res.status(400).json({ error });
+            const { order_id } = req.body;
+            if (!order_id)
+                return res.status(400).json({ error: "Missing order id" });
+            this.falabellaService.getOrderItems(authDTO, order_id)
+                .then(orderItems => res.json(orderItems))
+                .catch(error => this.handleError(error, res));
+        };
+        this.getOrder = (req, res) => {
+            const [error, authDTO] = domain_1.AuthDTO.create(req.body);
+            if (error)
+                return res.status(400).json({ error });
+            const { orderId } = req.params;
+            if (!orderId)
+                return res.status(400).json({ error: "Missing order id" });
+            this.falabellaService.getOrder(authDTO, orderId)
+                .then(order => res.json(order))
                 .catch(error => this.handleError(error, res));
         };
     }
